@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#111318">
+  <title>Oficina — Gestão de Pintura</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark">OP</div>
+        <div><strong>OFICINA</strong><small>PINTURA AUTOMOTIVA</small></div>
+      </div>
+      <div class="nav-label">MENU PRINCIPAL</div>
+      <nav>
+        <button class="nav-item active" data-view="dashboard"><span>▦</span> Dashboard</button>
+        <button class="nav-item" data-view="orders"><span>▤</span> Ordens de serviço <b id="navOrderCount">0</b></button>
+        <button class="nav-item" data-view="vehicles"><span>▰</span> Veículos</button>
+        <button class="nav-item" data-view="clients"><span>♙</span> Clientes</button>
+        <button class="nav-item" data-view="finance"><span>＄</span> Financeiro</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="local-note"><span class="pulse"></span> Dados salvos neste navegador</div>
+        <button class="nav-item" id="exportBtn"><span>⇩</span> Exportar backup</button>
+        <label class="nav-item import-label"><span>⇧</span> Importar backup<input id="importInput" type="file" accept=".json" hidden></label>
+      </div>
+    </aside>
+    <main class="main">
+      <header class="topbar">
+        <button class="menu-toggle" id="menuToggle">☰</button>
+        <div class="breadcrumbs"><span>Oficina</span><span class="crumb-sep">/</span><strong id="pageTitle">Dashboard</strong></div>
+        <div class="top-actions"><div class="today" id="today"></div><div class="avatar">O</div></div>
+      </header>
+      <section class="content" id="content"></section>
+    </main>
+  </div>
+  <div class="modal-backdrop" id="modalBackdrop" hidden><div class="modal" id="modal"></div></div>
+  <div class="toast" id="toast"></div>
+  <script src="app.js"></script>
+</body>
+</html>
