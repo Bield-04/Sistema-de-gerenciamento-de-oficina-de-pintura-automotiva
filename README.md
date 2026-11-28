@@ -19,8 +19,7 @@ Um sistema desenvolvido para otimizar e organizar o fluxo de trabalho de uma ofi
 
 ## 🛠️ Tecnologias Utilizadas
 
-* *[Adicione aqui a linguagem/framework principal — ex: Python, JavaScript, React, Node.js, HTML/CSS]*
-* *[Adicione o banco de dados, se houver — ex: SQLite, MySQL, LocalStorage]*
+* *Html Css e Java Script*
 
 ---
 
