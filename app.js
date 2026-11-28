@@ -37,7 +37,7 @@ return `${pageHead('Dashboard','Resumo da oficina e acompanhamento dos trabalhos
 <div class="panel section-gap"><div class="panel-head"><div><h2>Resumo financeiro</h2><p>Valores registrados nas ordens</p></div><button class="button small ghost" onclick="nav('finance')">Abrir financeiro →</button></div><div class="finance-cards" style="padding:14px">${financeCards()}</div></div>`}
 function stageEmoji(key){return ({waiting:'◷',approved:'✓',prep:'⌁',paint:'◉',finish:'✦',ready:'✓',delivered:'↗'})[key]||'•'}
 function empty(title,desc){return `<div class="empty-state"><div class="empty-icon">◇</div><strong>${title}</strong><p>${desc}</p></div>`}
-function ordersTable(list,showActions=true){return `<table><thead><tr><th>Veículo / placa</th><th>Cliente</th><th>Serviço</th><th>Status</th><th>Valor</th>${showActions?'<th>Previsão</th><th>Ações</th>':''}</tr></thead><tbody>${list.map(o=>{let v=orderVehicle(o),cl=orderClient(o);return `<tr><td><div class="vehicle-main">${v?`${v.brand} ${v.model}`:'Veículo removido'}</div><div class="vehicle-sub">${v?.plate||'—'}</div></td><td>${cl?.name||'—'}</td><td>${o.service||'—'}</td><td>${statusBadge(o.status)}</td><td class="money">${money(o.price)}</td>${showActions?`<td>${dateBR(o.dueDate)}</td><td><div class="actions-cell"><button class="icon-button" title="Editar" onclick="editOrder('${o.id}')">✎</button><button class="icon-button" title="Excluir" onclick="deleteOrder('${o.id}')">×</button></div></td>`:''}</tr>`}).join('')}</tbody></table>`}
+function ordersTable(list,showActions=true){return `<table><thead><tr><th>Veículo / placa</th><th>Cliente</th><th>Serviço</th><th>Status</th><th>Valor</th>${showActions?'<th>Previsão</th><th>Ações</th>':''}</tr></thead><tbody>${list.map(o=>{let v=orderVehicle(o),cl=orderClient(o);return `<tr><td><div class="vehicle-main">${v?`${v.brand} ${v.model}`:'Veículo removido'}</div><div class="vehicle-sub">${v?.plate||'—'}</div></td><td>${cl?.name||'—'}</td><td>${o.service||'—'}</td><td>${statusBadge(o.status)}</td><td class="money">${money(o.price)}</td>${showActions?`<td>${dateBR(o.dueDate)}</td><td><div class="actions-cell"><button class="icon-button" title="Gerar PDF / Imprimir" onclick="printOrderPDF('${o.id}')">⎙</button><button class="icon-button" title="Editar" onclick="editOrder('${o.id}')">✎</button><button class="icon-button" title="Excluir" onclick="deleteOrder('${o.id}')">×</button></div></td>`:''}</tr>`}).join('')}</tbody></table>`}
 function ordersView(){let list=data.orders.filter(o=>{let v=orderVehicle(o),cl=orderClient(o),txt=[v?.model,v?.brand,v?.plate,cl?.name,o.service,o.notes].join(' ').toLowerCase();return(!searchTerm||txt.includes(searchTerm))&&(filterStatus==='all'||o.status===filterStatus)}).sort((a,b)=>(b.createdAt||'').localeCompare(a.createdAt||''));return `${pageHead('Ordens de serviço','Gerencie os serviços, etapas e prazos dos veículos.',`<button class="button primary" onclick="openOrderModal()">＋ Nova OS</button>`)}<div class="toolbar"><input class="search" id="searchBox" placeholder="Buscar carro, placa, cliente..." value="${searchTerm}"><select class="filter-select" id="statusFilter"><option value="all">Todos os status</option>${stages.map(s=>`<option value="${s.key}" ${filterStatus===s.key?'selected':''}>${s.label}</option>`).join('')}</select></div><div class="panel table-panel"><div class="table-wrap">${list.length?ordersTable(list,true):empty('Nenhuma ordem encontrada','Tente mudar o filtro ou crie uma nova ordem.')}</div></div>`}
 function vehiclesView(){let list=data.vehicles.filter(v=>[v.model,v.brand,v.plate,v.color].join(' ').toLowerCase().includes(searchTerm));return `${pageHead('Veículos','Cadastro e consulta dos veículos atendidos.',`<button class="button primary" onclick="openVehicleModal()">＋ Cadastrar veículo</button>`)}<div class="toolbar"><input class="search" id="searchBox" placeholder="Buscar por modelo, placa, cor..." value="${searchTerm}"></div><div class="panel table-panel"><div class="table-wrap">${list.length?`<table><thead><tr><th>Veículo</th><th>Placa</th><th>Cor</th><th>Cliente</th><th>Ordens</th><th>Ações</th></tr></thead><tbody>${list.map(v=>`<tr><td class="vehicle-main">${v.brand} ${v.model}</td><td>${v.plate}</td><td>${v.color||'—'}</td><td>${client(v.clientId)?.name||'—'}</td><td>${data.orders.filter(o=>o.vehicleId===v.id).length}</td><td><div class="actions-cell"><button class="icon-button" onclick="editVehicle('${v.id}')">✎</button><button class="icon-button" onclick="deleteVehicle('${v.id}')">×</button></div></td></tr>`).join('')}</tbody></table>`:empty('Nenhum veículo cadastrado','Cadastre um veículo para associá-lo a uma ordem de serviço.')}</div></div>`}
 function clientsView(){let list=data.clients.filter(c=>[c.name,c.phone].join(' ').toLowerCase().includes(searchTerm));return `${pageHead('Clientes','Cadastro e histórico de clientes.',`<button class="button primary" onclick="openClientModal()">＋ Novo cliente</button>`)}<div class="toolbar"><input class="search" id="searchBox" placeholder="Buscar cliente ou telefone..." value="${searchTerm}"></div><div class="panel table-panel"><div class="table-wrap">${list.length?`<table><thead><tr><th>Nome</th><th>Telefone</th><th>Veículos</th><th>Ordens</th><th>Ações</th></tr></thead><tbody>${list.map(c=>`<tr><td class="vehicle-main">${c.name}</td><td>${c.phone||'—'}</td><td>${data.vehicles.filter(v=>v.clientId===c.id).length}</td><td>${data.orders.filter(o=>o.clientId===c.id).length}</td><td><div class="actions-cell"><button class="icon-button" onclick="editClient('${c.id}')">✎</button><button class="icon-button" onclick="deleteClient('${c.id}')">×</button></div></td></tr>`).join('')}</tbody></table>`:empty('Nenhum cliente cadastrado','Cadastre os clientes da oficina.')}</div></div>`}
@@ -59,6 +59,96 @@ function deleteOrder(id){if(!confirm('Excluir esta ordem de serviço?'))return;d
 function paymentModal(id){let o=data.orders.find(x=>x.id===id);modal(`<h2>Atualizar pagamento</h2><p class="modal-sub">Total do serviço: ${money(o.price)} · Pago atualmente: ${money(o.paid)}</p><form id="payForm"><div class="form-grid">${formField('Valor pago até agora (R$)','paid',o.paid,'number','step="0.01" min="0"',true)}</div><div class="modal-actions"><button type="button" class="button" onclick="closeModal()">Cancelar</button><button class="button primary">Salvar</button></div></form>`);document.getElementById('payForm').onsubmit=e=>{e.preventDefault();o.paid=Number(new FormData(e.target).get('paid')||0);save();closeModal();render();toast('Pagamento atualizado')}}
 function exportBackup(){let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`backup-oficina-${todayISO()}.json`;a.click();URL.revokeObjectURL(url);toast('Backup exportado')}
 function importBackup(file){if(!file)return;let reader=new FileReader();reader.onload=()=>{try{let parsed=JSON.parse(reader.result);if(!parsed.clients||!parsed.vehicles||!parsed.orders)throw new Error('Arquivo inválido');if(!confirm('Importar backup? Isso substituirá os dados atuais.'))return;data=parsed;save();render();toast('Backup importado com sucesso')}catch(e){alert('Não foi possível importar: arquivo inválido.')}};reader.readAsText(file)}
+
+function printOrderPDF(id) {
+  const o = data.orders.find(x => x.id === id);
+  if (!o) return;
+  const v = orderVehicle(o);
+  const cl = orderClient(o);
+  const bal = Math.max(0, Number(o.price || 0) - Number(o.paid || 0));
+  const logoUrl = new URL('assets/icon.jpeg', document.baseURI).href;
+
+  const win = window.open('', '_blank', 'width=800,height=900');
+  win.document.write(`
+    <!doctype html>
+    <html lang="pt-BR">
+    <head>
+      <meta charset="UTF-8">
+      <title>OS - ${v?.plate || 'Cliente'}</title>
+      <style>
+        body { font-family: 'Segoe UI', Arial, sans-serif; color: #1a1d24; padding: 40px; max-width: 750px; margin: auto; }
+        .header { display: flex; justify-content: space-between; border-bottom: 2px solid #f0a43a; padding-bottom: 16px; margin-bottom: 24px; }
+        .brand { display: flex; align-items: center; gap: 12px; font-size: 22px; font-weight: 800; letter-spacing: 1px; }
+        .brand img { width: 52px; height: 52px; object-fit: cover; border-radius: 12px; }
+        .brand small { display: block; font-size: 11px; color: #666; font-weight: 600; }
+        .meta { text-align: right; font-size: 13px; color: #555; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
+        .box { background: #f8f9fa; border: 1px solid #e2e5ec; border-radius: 8px; padding: 14px; }
+        .box h3 { margin: 0 0 8px; font-size: 11px; text-transform: uppercase; color: #777; letter-spacing: 1px; }
+        .box p { margin: 4px 0; font-size: 14px; }
+        .service-box { border: 1px solid #e2e5ec; border-radius: 8px; padding: 16px; margin-bottom: 24px; }
+        .service-box h3 { margin: 0 0 8px; font-size: 12px; text-transform: uppercase; color: #777; }
+        .totals { width: 260px; margin-left: auto; border-collapse: collapse; }
+        .totals td { padding: 8px 4px; border-bottom: 1px solid #eee; font-size: 14px; }
+        .totals tr.final td { font-weight: 700; font-size: 16px; border-top: 2px solid #1a1d24; border-bottom: none; }
+        .footer { margin-top: 60px; display: flex; justify-content: space-between; font-size: 12px; color: #666; }
+        .sign { border-top: 1px solid #999; width: 220px; text-align: center; padding-top: 6px; }
+        @media print { body { padding: 0; } }
+      </style>
+    </head>
+    <body>
+      <div class="header">
+        <div class="brand"><img src="${logoUrl}" alt="Logo da oficina"><span>OFICINA<small>PINTURA AUTOMOTIVA</small></span></div>
+        <div class="meta">
+          <strong>Ordem de Serviço / Orçamento</strong><br>
+          Emissão: ${new Date().toLocaleDateString('pt-BR')}<br>
+          Status: ${stage(o.status).label}
+        </div>
+      </div>
+
+      <div class="grid">
+        <div class="box">
+          <h3>Dados do Cliente</h3>
+          <p><strong>${cl?.name || 'Não informado'}</strong></p>
+          <p>Tel: ${cl?.phone || '—'}</p>
+        </div>
+        <div class="box">
+          <h3>Dados do Veículo</h3>
+          <p><strong>${v ? `${v.brand} ${v.model}` : '—'}</strong> (${v?.year || 'Ano N/I'})</p>
+          <p>Placa: <strong>${v?.plate || '—'}</strong> · Cor: ${v?.color || '—'}</p>
+          ${o.paintCode ? `<p>Cód. Tinta: ${o.paintCode}</p>` : ''}
+        </div>
+      </div>
+
+      <div class="service-box">
+        <h3>Descrição dos Serviços</h3>
+        <p style="font-size:15px; font-weight:600; margin:0 0 8px;">${o.service}</p>
+        ${o.notes ? `<p style="color:#555; font-size:13px; margin:0;">Obs: ${o.notes}</p>` : ''}
+        <p style="font-size:12px; color:#666; margin-top:12px;">
+          Entrada: ${dateBR(o.entryDate)} &nbsp;|&nbsp; Previsão de entrega: ${dateBR(o.dueDate)}
+        </p>
+      </div>
+
+      <table class="totals">
+        <tr><td>Valor Total:</td><td style="text-align:right">${money(o.price)}</td></tr>
+        <tr><td>Valor Pago:</td><td style="text-align:right; color:#2e8b57">${money(o.paid)}</td></tr>
+        <tr class="final"><td>Saldo Restante:</td><td style="text-align:right">${money(bal)}</td></tr>
+      </table>
+
+      <div class="footer">
+        <div class="sign">Assinatura da Oficina</div>
+        <div class="sign">Assinatura do Cliente</div>
+      </div>
+
+      <script>
+        window.onload = () => { window.print(); };
+      </script>
+    </body>
+    </html>
+  `);
+  win.document.close();
+}
+
 document.querySelectorAll('.nav-item[data-view]').forEach(b=>b.addEventListener('click',()=>nav(b.dataset.view)));
 document.getElementById('exportBtn').addEventListener('click',exportBackup);
 document.getElementById('importInput').addEventListener('change',e=>{importBackup(e.target.files[0]);e.target.value=''});
